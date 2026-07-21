@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Order Calculator</title>
+    <style>
+        /* This section makes it look like a clean, modern Mac app */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f5f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+        .calculator {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.11);
+            width: min(100%, 440px);
+            box-sizing: border-box;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 28px;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 15px;
+            color: #4a4a4a;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            min-height: 52px;
+            padding: 13px 14px;
+            border: 1.5px solid #c7c7cc;
+            border-radius: 9px;
+            box-sizing: border-box;
+            font-size: 18px;
+            background-color: #fafafa;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007aff;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.18);
+        }
+        .row {
+            display: flex;
+            gap: 16px;
+        }
+        .row .input-group {
+            flex: 1;
+        }
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 14px;
+        }
+        button {
+            flex: 1;
+            min-height: 54px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-calc {
+            background-color: #007aff;
+            color: white;
+        }
+        .btn-calc:hover {
+            background-color: #005bb5;
+        }
+        .btn-clear {
+            background-color: #e5e5ea;
+            color: #333;
+        }
+        .btn-clear:hover {
+            background-color: #d1d1d6;
+        }
+        button:focus-visible {
+            outline: 3px solid rgba(0,122,255,0.35);
+            outline-offset: 3px;
+        }
+        .result-box {
+            margin-top: 24px;
+            min-height: 58px;
+            padding: 18px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            color: #1c1c1e;
+            box-sizing: border-box;
+        }
+        @media (max-width: 520px) {
+            body {
+                align-items: flex-start;
+                padding: 16px;
+            }
+            .calculator {
+                padding: 28px 22px;
+            }
+            .row {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Paper Calculator</h2>
+    
+    <div class="row">
+        <div class="input-group">
+            <label for="length">Length</label>
+            <input type="number" id="length" placeholder="e.g. 38" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="input-group">
+            <label for="width">Width</label>
+            <input type="number" id="width" placeholder="e.g. 29" min="0" step="any" inputmode="decimal">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="grams">Grams (Weight)</label>
+        <input type="number" id="grams" placeholder="e.g. 270" min="0" step="any" inputmode="decimal">
+    </div>
+
+    <div class="row">
+        <div class="input-group">
+            <label for="reams">Reams</label>
+            <input type="number" id="reams" placeholder="0" value="0" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="input-group">
+            <label for="pcs">Pieces (Pcs)</label>
+            <input type="number" id="pcs" placeholder="0" value="0" min="0" step="1" inputmode="numeric">
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button type="button" class="btn-clear" onclick="clearFields()">Restart</button>
+        <button type="button" class="btn-calc" onclick="calculate()">Calculate</button>
+    </div>
+
+    <div class="result-box" id="resultText" role="status" aria-live="polite">
+        Total: 0.00
+    </div>
+</div>
+
+<script>
+    // This section does the math automatically when you click Calculate
+    function calculate() {
+        const length = parseFloat(document.getElementById('length').value) || 0;
+        const width = parseFloat(document.getElementById('width').value) || 0;
+        const grams = parseFloat(document.getElementById('grams').value) || 0;
+        const reams = parseFloat(document.getElementById('reams').value) || 0;
+        const pcs = parseFloat(document.getElementById('pcs').value) || 0;
+
+        if (length === 0 || width === 0 || grams === 0) {
+            document.getElementById('resultText').innerText = "Please enter dimensions and grams.";
+            return;
+        }
+
+        const baseFormula = (length * width * grams) / 3100;
+        const reamsTotal = (baseFormula / 1) * reams;
+        const pcsTotal = (baseFormula / 500) * pcs;
+        const grandTotal = reamsTotal + pcsTotal;
+
+        document.getElementById('resultText').innerText = "Total: " + grandTotal.toFixed(4);
+    }
+
+    // This section resets everything when you click Restart
+    function clearFields() {
+        document.getElementById('length').value = '';
+        document.getElementById('width').value = '';
+        document.getElementById('grams').value = '';
+        document.getElementById('reams').value = '0';
+        document.getElementById('pcs').value = '0';
+        document.getElementById('resultText').innerText = 'Total: 0.00';
+    }
+
+    // Pressing Enter from any field also calculates the total
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') calculate();
+        });
+    });
+</script>
+
+</body>
+</html>
